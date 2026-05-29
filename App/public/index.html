@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Signes du Zodiaque</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap');
+
+:root {
+  --gold: #d4af37;
+  --ink: #070510;
+  --ink2: #0f0c1a;
+  --ink3: #1a1030;
+  --border: #2a1a40;
+  --muted: #6a4080;
+  --muted2: #9a70b0;
+  --fs: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; overflow: hidden; background: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; color: var(--gold); }
+
+#app { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--ink); overflow: hidden; }
+
+.header {
+  padding-top: calc(14px + env(safe-area-inset-top));
+  padding-bottom: 10px; padding-left: 16px; padding-right: 16px;
+  background: var(--ink); flex-shrink: 0;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header h1 { font-family: 'IM Fell English', serif; font-size: calc(20px * var(--fs)); font-weight: 400; color: var(--gold); flex: 1; text-align: center; letter-spacing: 1px; }
+.lang-btn { font-size: 20px; background: none; border: none; cursor: pointer; padding: 4px; }
+
+.tabs { display: flex; border-bottom: 0.5px solid var(--border); flex-shrink: 0; background: var(--ink); }
+.tab { flex: 1; padding: 10px 4px; text-align: center; font-size: calc(10px * var(--fs)); color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; letter-spacing: 0.3px; transition: color 0.2s; }
+.tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+
+.main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+/* SIGNS GRID */
+.signs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+
+.sign-tile {
+  background: var(--ink2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+
+.sign-tile.selected {
+  border-color: var(--gold);
+  background: #1a1030;
+}
+
+.sign-tile .tile-glyph { font-size: calc(26px * var(--fs)); line-height: 1; }
+.sign-tile .tile-name { font-size: calc(10px * var(--fs)); color: var(--muted2); }
+.sign-tile .tile-dates { font-size: calc(8px * var(--fs)); color: var(--muted); font-style: italic; }
+
+/* HOROSCOPE VIEW */
+.horoscope-view { padding: 14px; }
+
+.back-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: none; color: var(--muted2);
+  font-size: calc(13px * var(--fs)); cursor: pointer;
+  padding: 0; margin-bottom: 14px;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.sign-header {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--ink2); border: 0.5px solid var(--gold);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+}
+.sign-header .big-glyph { font-size: 48px; line-height: 1; }
+.sign-header-info h2 { font-family: 'IM Fell English', serif; font-size: calc(24px * var(--fs)); color: var(--gold); font-weight: 400; }
+.sign-header-info .sh-dates { font-size: calc(11px * var(--fs)); color: var(--muted2); font-style: italic; margin-top: 2px; }
+.sign-header-info .sh-elem { font-size: calc(12px * var(--fs)); color: var(--muted2); margin-top: 4px; }
+
+/* PERIOD TABS */
+.period-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.period-tab {
+  flex: 1; padding: 8px 4px; text-align: center;
+  background: var(--ink2); border: 0.5px solid var(--border);
+  border-radius: 8px; font-size: calc(11px * var(--fs));
+  color: var(--muted); cursor: pointer;
+  font-family: 'Cormorant Garamond', serif;
+}
+.period-tab.active { border-color: var(--gold); color: var(--gold); }
+
+/* HOROSCOPE CARD */
+.horo-card {
+  background: var(--ink2); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-bottom: 12px;
+}
+.horo-card .hc-title {
+  font-size: calc(9px * var(--fs)); color: var(--gold);
+  letter-spacing: 1px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.horo-card .hc-text {
+  font-size: calc(13px * var(--fs)); color: var(--muted2);
+  line-height: 1.75; font-style: italic;
+}
+
+/* LOADING */
+.loading-box {
+  background: var(--ink2); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 24px 16px; text-align: center;
+  margin-bottom: 12px;
+}
+.loading-box .loading-glyph { font-size: 32px; margin-bottom: 10px; animation: pulse 2s infinite; }
+.loading-box .loading-text { font-size: calc(13px * var(--fs)); color: var(--muted2); font-style: italic; }
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* DOMAIN BARS */
+.domain-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+.domain-row:last-child { border-bottom: none; }
+.domain-icon { font-size: 16px; width: 24px; text-align: center; }
+.domain-label { font-size: calc(11px * var(--fs)); color: var(--muted2); width: 80px; flex-shrink: 0; }
+.domain-bar-bg { flex: 1; height: 4px; background: var(--border); border-radius: 2px; }
+.domain-bar-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+.domain-score { font-size: calc(11px * var(--fs)); color: var(--gold); width: 28px; text-align: right; }
+
+/* SETTINGS */
+.settings-content { padding: 14px; }
+.settings-section { background: var(--ink2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.settings-section .stitle { font-size: calc(9px * var(--fs)); color: var(--gold); letter-spacing: 1px; margin-bottom: 12px; }
+.lang-row { display: flex; gap: 8px; }
+.lang-opt { flex: 1; background: var(--ink); border: 0.5px solid var(--border); color: var(--muted); padding: 10px; border-radius: 8px; font-size: 20px; cursor: pointer; text-align: center; }
+.lang-opt.active { border-color: var(--gold); background: var(--ink2); }
+.apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.app-icon-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.app-icon-img { width: 56px; height: 56px; border-radius: 13px; background: var(--ink3); border: 0.5px solid var(--border); }
+.app-icon-name { font-size: 9px; color: var(--muted2); text-align: center; line-height: 1.3; }
+.badge-store { display: block; margin: 16px auto 0; height: 36px; }
+
+/* MY SIGN BANNER */
+.my-sign-banner {
+  background: #1a1030; border: 0.5px solid var(--gold);
+  border-radius: 10px; padding: 10px 14px; margin: 0 14px 0;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.my-sign-banner .msb-glyph { font-size: 24px; }
+.my-sign-banner .msb-text { font-size: calc(12px * var(--fs)); color: var(--muted2); font-style: italic; }
+.my-sign-banner .msb-name { font-size: calc(14px * var(--fs)); color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div style="width:32px"></div>
+    <h1 id="appTitle">Signes du Zodiaque</h1>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">🇫🇷</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tab-signes" onclick="showTab('signes')"><span id="tab1-lbl">Signes</span></div>
+    <div class="tab" id="tab-horoscope" onclick="showTab('horoscope')"><span id="tab2-lbl">Horoscope</span></div>
+    <div class="tab" id="tab-astro" onclick="showTab('astro')"><span id="tab3-lbl">Mon Signe</span></div>
+    <div class="tab" id="tab-settings" onclick="showTab('settings')">📱</div>
+  </div>
+  <div class="main" id="main-content"></div>
+</div>
+
+<script>
+const CapacitorGlobal = window.Capacitor;
+
+/* ══ TRANSLATIONS ══ */
+const T = {
+  fr: {
+    appTitle: 'Signes du Zodiaque',
+    tab1: 'Signes', tab2: 'Horoscope', tab3: 'Mon Signe',
+    loading: 'Les astres se consultent…',
+    loadingGlyph: '✦',
+    backBtn: '← Retour',
+    today: "Aujourd'hui", week: 'Semaine', month: 'Mois',
+    love: 'Amour', work: 'Travail', health: 'Santé', finances: 'Finances',
+    domainTitle: 'ÉNERGIES DU JOUR',
+    horoTitle: 'PRÉVISIONS',
+    mySignTitle: 'MON SIGNE',
+    mySignHint: 'Sélectionnez votre signe pour un horoscope personnalisé',
+    setMySign: 'Définir comme mon signe',
+    langLabel: 'LANGUE',
+    apiLabel: 'CLÉ API ANTHROPIC',
+    apiPlaceholder: 'sk-ant-…',
+    apiHint: 'Requise pour générer les horoscopes. Obtenez la vôtre sur console.anthropic.com',
+    apiSaved: 'Clé API enregistrée ✓',
+    apiMissing: 'Clé API manquante — configurez-la dans les réglages 📱',
+    saveBtn: 'Enregistrer',
+    appsTitle: 'NOS APPLICATIONS',
+    selectSign: 'Choisissez un signe',
+    elements: { fire: 'Feu 🔥', earth: 'Terre 🌍', air: 'Air 💨', water: 'Eau 💧' },
+    qualities: { cardinal: 'Cardinal', fixed: 'Fixe', mutable: 'Mutable' },
+  },
+  en: {
+    appTitle: 'Signs of the Zodiac',
+    tab1: 'Signs', tab2: 'Horoscope', tab3: 'My Sign',
+    loading: 'The stars are consulting…',
+    loadingGlyph: '✦',
+    backBtn: '← Back',
+    today: 'Today', week: 'Week', month: 'Month',
+    love: 'Love', work: 'Work', health: 'Health', finances: 'Finances',
+    domainTitle: 'DAY ENERGIES',
+    horoTitle: 'FORECAST',
+    mySignTitle: 'MY SIGN',
+    mySignHint: 'Select your sign for a personalized horoscope',
+    setMySign: 'Set as my sign',
+    langLabel: 'LANGUAGE',
+    apiLabel: 'ANTHROPIC API KEY',
+    apiPlaceholder: 'sk-ant-…',
+    apiHint: 'Required to generate horoscopes. Get yours at console.anthropic.com',
+    apiSaved: 'API key saved ✓',
+    apiMissing: 'API key missing — configure it in settings 📱',
+    saveBtn: 'Save',
+    appsTitle: 'OUR APPS',
+    selectSign: 'Choose a sign',
+    elements: { fire: 'Fire 🔥', earth: 'Earth 🌍', air: 'Air 💨', water: 'Water 💧' },
+    qualities: { cardinal: 'Cardinal', fixed: 'Fixed', mutable: 'Mutable' },
+  }
+};
+
+/* ══ SIGNS DATA ══ */
+const SIGNS = [
+  { fr:'Bélier',     en:'Aries',       glyph:'♈', elem:'fire',  qual:'cardinal', dates:'21 mars – 19 avril',       ruler:'Mars',    color:'#e05c5c' },
+  { fr:'Taureau',    en:'Taurus',      glyph:'♉', elem:'earth', qual:'fixed',    dates:'20 avril – 20 mai',         ruler:'Vénus',   color:'#6ab04c' },
+  { fr:'Gémeaux',    en:'Gemini',      glyph:'♊', elem:'air',   qual:'mutable',  dates:'21 mai – 20 juin',          ruler:'Mercure', color:'#f9ca24' },
+  { fr:'Cancer',     en:'Cancer',      glyph:'♋', elem:'water', qual:'cardinal', dates:'21 juin – 22 juillet',      ruler:'Lune',    color:'#74b9ff' },
+  { fr:'Lion',       en:'Leo',         glyph:'♌', elem:'fire',  qual:'fixed',    dates:'23 juillet – 22 août',      ruler:'Soleil',  color:'#fdcb6e' },
+  { fr:'Vierge',     en:'Virgo',       glyph:'♍', elem:'earth', qual:'mutable',  dates:'23 août – 22 sept.',        ruler:'Mercure', color:'#55efc4' },
+  { fr:'Balance',    en:'Libra',       glyph:'♎', elem:'air',   qual:'cardinal', dates:'23 sept. – 22 octobre',     ruler:'Vénus',   color:'#fd79a8' },
+  { fr:'Scorpion',   en:'Scorpio',     glyph:'♏', elem:'water', qual:'fixed',    dates:'23 oct. – 21 novembre',     ruler:'Mars',    color:'#a29bfe' },
+  { fr:'Sagittaire', en:'Sagittarius', glyph:'♐', elem:'fire',  qual:'mutable',  dates:'22 nov. – 21 décembre',     ruler:'Jupiter', color:'#e17055' },
+  { fr:'Capricorne', en:'Capricorn',   glyph:'♑', elem:'earth', qual:'cardinal', dates:'22 déc. – 19 janvier',      ruler:'Saturne', color:'#81ecec' },
+  { fr:'Verseau',    en:'Aquarius',    glyph:'♒', elem:'air',   qual:'fixed',    dates:'20 janv. – 18 février',     ruler:'Uranus',  color:'#00cec9' },
+  { fr:'Poissons',   en:'Pisces',      glyph:'♓', elem:'water', qual:'mutable',  dates:'19 février – 20 mars',      ruler:'Neptune', color:'#6c5ce7' },
+];
+
+/* ══ STATE ══ */
+let lang = localStorage.getItem('sz_lang') || 'fr';
+let currentTab = 'signes';
+let selectedSignIdx = null;
+let mySignIdx = localStorage.getItem('sz_mysign') !== null ? parseInt(localStorage.getItem('sz_mysign')) : null;
+let currentPeriod = 'today';
+const horoCache = {};
+let apiKey = localStorage.getItem('sz_apikey') || '';
+
+/* ══ INIT ══ */
+function init() {
+  updateLangUI();
+  showTab('signes');
+}
+
+function updateLangUI() {
+  const t = T[lang];
+  document.getElementById('appTitle').textContent = t.appTitle;
+  document.getElementById('tab1-lbl').textContent = t.tab1;
+  document.getElementById('tab2-lbl').textContent = t.tab2;
+  document.getElementById('tab3-lbl').textContent = t.tab3;
+  document.getElementById('langBtn').textContent = lang === 'fr' ? '🇫🇷' : '🇬🇧';
+}
+
+function toggleLang() {
+  lang = lang === 'fr' ? 'en' : 'fr';
+  localStorage.setItem('sz_lang', lang);
+  Object.keys(horoCache).forEach(k => delete horoCache[k]);
+  updateLangUI();
+  showTab(currentTab);
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  ['signes','horoscope','astro','settings'].forEach(id => {
+    document.getElementById('tab-' + id).classList.toggle('active', id === tab);
+  });
+  const mc = document.getElementById('main-content');
+  const t = T[lang];
+  if (tab === 'signes') renderSignsGrid(mc, t);
+  else if (tab === 'horoscope') renderHoroscopeTab(mc, t);
+  else if (tab === 'astro') renderMySign(mc, t);
+  else renderSettings(mc, t);
+}
+
+/* ══ TAB: SIGNES ══ */
+function renderSignsGrid(mc, t) {
+  if (selectedSignIdx !== null) {
+    renderSignDetail(mc, t, selectedSignIdx);
+    return;
+  }
+  let html = '';
+  if (mySignIdx !== null) {
+    const s = SIGNS[mySignIdx];
+    const name = lang === 'fr' ? s.fr : s.en;
+    html += `
+      <div style="padding:14px 14px 8px">
+        <div class="my-sign-banner" onclick="openSign(${mySignIdx})">
+          <div class="msb-glyph">${s.glyph}</div>
+          <div>
+            <div class="msb-name">${name}</div>
+            <div class="msb-text">${t.mySignTitle}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+  html += '<div class="signs-grid">';
+  SIGNS.forEach((s, i) => {
+    const name = lang === 'fr' ? s.fr : s.en;
+    const shortDates = s.dates.split('–')[0].trim();
+    html += `
+      <div class="sign-tile ${mySignIdx === i ? 'selected' : ''}" onclick="openSign(${i})">
+        <div class="tile-glyph">${s.glyph}</div>
+        <div class="tile-name">${name}</div>
+        <div class="tile-dates">${shortDates}</div>
+      </div>`;
+  });
+  html += '</div>';
+  mc.innerHTML = html;
+}
+
+function openSign(idx) {
+  selectedSignIdx = idx;
+  const mc = document.getElementById('main-content');
+  renderSignDetail(mc, T[lang], idx);
+}
+
+function renderSignDetail(mc, t, idx) {
+  const s = SIGNS[idx];
+  const name = lang === 'fr' ? s.fr : s.en;
+  const elem = t.elements[s.elem];
+  const qual = t.qualities[s.qual];
+  const isMySign = mySignIdx === idx;
+
+  mc.innerHTML = `
+    <div class="horoscope-view">
+      <button class="back-btn" onclick="goBack()">${t.backBtn}</button>
+      <div class="sign-header">
+        <div class="big-glyph">${s.glyph}</div>
+        <div class="sign-header-info">
+          <h2>${name}</h2>
+          <div class="sh-dates">${s.dates}</div>
+          <div class="sh-elem">${elem} · ${qual} · ${s.ruler}</div>
+        </div>
+      </div>
+      <div class="period-tabs">
+        <div class="period-tab ${currentPeriod==='today'?'active':''}" onclick="setPeriod('today',${idx})">${t.today}</div>
+        <div class="period-tab ${currentPeriod==='week'?'active':''}" onclick="setPeriod('week',${idx})">${t.week}</div>
+        <div class="period-tab ${currentPeriod==='month'?'active':''}" onclick="setPeriod('month',${idx})">${t.month}</div>
+      </div>
+      <div id="horo-content"></div>
+      ${!isMySign ? `<button class="btn-set-sign" onclick="setMySign(${idx})" style="width:100%;background:none;border:0.5px solid var(--border);color:var(--muted2);padding:10px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Cormorant Garamond',serif;margin-top:4px">${t.setMySign}</button>` : ''}
+    </div>`;
+
+  loadHoroscope(idx, currentPeriod);
+}
+
+function goBack() {
+  selectedSignIdx = null;
+  renderSignsGrid(document.getElementById('main-content'), T[lang]);
+}
+
+function setPeriod(period, idx) {
+  currentPeriod = period;
+  document.querySelectorAll('.period-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['today','week','month'][i] === period);
+  });
+  loadHoroscope(idx, period);
+}
+
+function setMySign(idx) {
+  mySignIdx = idx;
+  localStorage.setItem('sz_mysign', idx);
+  renderSignDetail(document.getElementById('main-content'), T[lang], idx);
+}
+
+/* ══ CLAUDE API HOROSCOPE ══ */
+async function loadHoroscope(signIdx, period) {
+  const cacheKey = `${lang}_${signIdx}_${period}_${new Date().toDateString()}`;
+  const hc = document.getElementById('horo-content');
+  if (!hc) return;
+
+  if (horoCache[cacheKey]) {
+    renderHoroContent(hc, horoCache[cacheKey], T[lang]);
+    return;
+  }
+
+  const t = T[lang];
+
+  // Guard: API key required
+  if (!apiKey || !apiKey.startsWith('sk-ant-')) {
+    hc.innerHTML = `
+      <div class="loading-box">
+        <div class="loading-glyph" style="animation:none;opacity:1">🔑</div>
+        <div class="loading-text" style="color:#e05c5c">${t.apiMissing}</div>
+      </div>`;
+    return;
+  }
+
+  const s = SIGNS[signIdx];
+  const signName = lang === 'fr' ? s.fr : s.en;
+  const periodLabel = period === 'today' ? t.today : period === 'week' ? t.week : t.month;
+
+  hc.innerHTML = `
+    <div class="loading-box">
+      <div class="loading-glyph">${t.loadingGlyph}</div>
+      <div class="loading-text">${t.loading}</div>
+    </div>`;
+
+  const today = new Date().toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const prompt = lang === 'fr'
+    ? `Tu es un astrologue expert. Date du jour: ${today}. Génère un horoscope ${periodLabel.toLowerCase()} pour le signe ${signName} (${s.glyph}). 
+Réponds UNIQUEMENT en JSON valide sans markdown:
+{"global":"2-3 phrases de prévision générale poétique","love":"1-2 phrases sur amour/relations","work":"1-2 phrases sur travail/carrière","health":"1-2 phrases sur santé/vitalité","finances":"1-2 phrases sur finances/argent","scores":{"love":75,"work":60,"health":80,"finances":55},"conseil":"1 conseil court et percutant","luckyNumber":${Math.floor(Math.random()*99)+1},"luckyColor":"une couleur porte-bonheur"}`
+    : `You are an expert astrologer. Today: ${today}. Generate a ${periodLabel.toLowerCase()} horoscope for ${signName} (${s.glyph}).
+Respond ONLY in valid JSON without markdown:
+{"global":"2-3 sentences of general poetic forecast","love":"1-2 sentences about love/relationships","work":"1-2 sentences about work/career","health":"1-2 sentences about health/vitality","finances":"1-2 sentences about finances/money","scores":{"love":75,"work":60,"health":80,"finances":55},"conseil":"1 short punchy advice","luckyNumber":${Math.floor(Math.random()*99)+1},"luckyColor":"a lucky color"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(i => i.text || '').join('').replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(text);
+    horoCache[cacheKey] = parsed;
+    renderHoroContent(hc, parsed, t);
+  } catch (err) {
+    hc.innerHTML = `<div class="loading-box"><div class="loading-text" style="color:#e05c5c">Erreur : ${err.message || 'Vérifiez votre clé API'}</div></div>`;
+  }
+}
+
+function renderHoroContent(hc, data, t) {
+  const domains = [
+    { key: 'love',     icon: '♥', label: t.love,     color: '#fd79a8' },
+    { key: 'work',     icon: '★', label: t.work,     color: '#fdcb6e' },
+    { key: 'health',   icon: '✦', label: t.health,   color: '#55efc4' },
+    { key: 'finances', icon: '◆', label: t.finances, color: '#74b9ff' },
+  ];
+
+  const domainsHTML = domains.map(d => {
+    const score = data.scores ? data.scores[d.key] || 70 : 70;
+    return `
+      <div class="domain-row">
+        <div class="domain-icon" style="color:${d.color}">${d.icon}</div>
+        <div class="domain-label">${d.label}</div>
+        <div class="domain-bar-bg"><div class="domain-bar-fill" style="width:${score}%;background:${d.color}"></div></div>
+        <div class="domain-score">${score}</div>
+      </div>`;
+  }).join('');
+
+  const detailsHTML = domains.map(d => `
+    <div style="padding:10px 0;border-bottom:0.5px solid var(--border)">
+      <div style="font-size:calc(10px * var(--fs));color:var(--gold);margin-bottom:4px;letter-spacing:0.5px">
+        <span style="color:${d.color}">${d.icon}</span> ${d.label.toUpperCase()}
+      </div>
+      <div style="font-size:calc(12px * var(--fs));color:var(--muted2);line-height:1.7;font-style:italic">${data[d.key] || ''}</div>
+    </div>`).join('');
+
+  hc.innerHTML = `
+    <div class="horo-card">
+      <div class="hc-title">✦ ${t.horoTitle}</div>
+      <div class="hc-text">${data.global || ''}</div>
+    </div>
+    <div class="horo-card">
+      <div class="hc-title">${t.domainTitle}</div>
+      ${domainsHTML}
+    </div>
+    <div class="horo-card">
+      <div class="hc-title">◈ DÉTAILS</div>
+      ${detailsHTML}
+    </div>
+    ${data.conseil ? `
+    <div class="horo-card" style="border-color:var(--gold)">
+      <div class="hc-title">☽ CONSEIL</div>
+      <div class="hc-text">${data.conseil}</div>
+      ${data.luckyNumber ? `<div style="margin-top:10px;font-size:calc(11px * var(--fs));color:var(--muted)">Nombre chanceux : <span style="color:var(--gold)">${data.luckyNumber}</span> · Couleur : <span style="color:var(--gold)">${data.luckyColor || ''}</span></div>` : ''}
+    </div>` : ''}
+  `;
+}
+
+/* ══ TAB: MON SIGNE ══ */
+function renderMySign(mc, t) {
+  if (mySignIdx === null) {
+    mc.innerHTML = `
+      <div style="padding:24px 16px;text-align:center">
+        <div style="font-size:40px;margin-bottom:16px;opacity:0.4">☽</div>
+        <div style="font-size:14px;color:var(--muted2);font-style:italic;line-height:1.7">${t.mySignHint}</div>
+        <div class="signs-grid" style="margin-top:20px">
+          ${SIGNS.map((s,i) => `<div class="sign-tile" onclick="setMySignFromTab(${i})">${s.glyph}<div class="tile-name">${lang==='fr'?s.fr:s.en}</div></div>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+  const s = SIGNS[mySignIdx];
+  selectedSignIdx = mySignIdx;
+  renderSignDetail(mc, t, mySignIdx);
+}
+
+function setMySignFromTab(idx) {
+  mySignIdx = idx;
+  localStorage.setItem('sz_mysign', idx);
+  selectedSignIdx = idx;
+  renderMySign(document.getElementById('main-content'), T[lang]);
+}
+
+/* ══ TAB: HOROSCOPE (toutes périodes) ══ */
+function renderHoroscopeTab(mc, t) {
+  let html = `<div style="padding:14px">
+    <div class="period-tabs" style="margin-bottom:14px">
+      <div class="period-tab ${currentPeriod==='today'?'active':''}" onclick="setGlobalPeriod('today')">${t.today}</div>
+      <div class="period-tab ${currentPeriod==='week'?'active':''}" onclick="setGlobalPeriod('week')">${t.week}</div>
+      <div class="period-tab ${currentPeriod==='month'?'active':''}" onclick="setGlobalPeriod('month')">${t.month}</div>
+    </div>
+    <div class="signs-grid" style="padding:0">`;
+  SIGNS.forEach((s, i) => {
+    const name = lang === 'fr' ? s.fr : s.en;
+    html += `
+      <div class="sign-tile ${mySignIdx === i ? 'selected' : ''}" onclick="openHoroSign(${i})">
+        <div class="tile-glyph">${s.glyph}</div>
+        <div class="tile-name">${name}</div>
+      </div>`;
+  });
+  html += '</div></div>';
+  mc.innerHTML = html;
+}
+
+function setGlobalPeriod(period) {
+  currentPeriod = period;
+  renderHoroscopeTab(document.getElementById('main-content'), T[lang]);
+}
+
+function openHoroSign(idx) {
+  selectedSignIdx = idx;
+  const mc = document.getElementById('main-content');
+  const t = T[lang];
+  const s = SIGNS[idx];
+  const name = lang === 'fr' ? s.fr : s.en;
+  const elem = t.elements[s.elem];
+
+  mc.innerHTML = `
+    <div class="horoscope-view">
+      <button class="back-btn" onclick="showTab('horoscope')">${t.backBtn}</button>
+      <div class="sign-header">
+        <div class="big-glyph">${s.glyph}</div>
+        <div class="sign-header-info">
+          <h2>${name}</h2>
+          <div class="sh-dates">${s.dates}</div>
+          <div class="sh-elem">${elem}</div>
+        </div>
+      </div>
+      <div class="period-tabs">
+        <div class="period-tab ${currentPeriod==='today'?'active':''}" onclick="setPeriodHoro('today',${idx})">${t.today}</div>
+        <div class="period-tab ${currentPeriod==='week'?'active':''}" onclick="setPeriodHoro('week',${idx})">${t.week}</div>
+        <div class="period-tab ${currentPeriod==='month'?'active':''}" onclick="setPeriodHoro('month',${idx})">${t.month}</div>
+      </div>
+      <div id="horo-content"></div>
+    </div>`;
+
+  loadHoroscope(idx, currentPeriod);
+}
+
+function setPeriodHoro(period, idx) {
+  currentPeriod = period;
+  document.querySelectorAll('.period-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['today','week','month'][i] === period);
+  });
+  loadHoroscope(idx, period);
+}
+
+/* ══ SETTINGS ══ */
+function renderSettings(mc, t) {
+  const maskedKey = apiKey ? apiKey.substring(0, 10) + '…' + apiKey.slice(-4) : '';
+  mc.innerHTML = `
+    <div class="settings-content">
+      <div class="settings-section">
+        <div class="stitle">${t.apiLabel}</div>
+        <input type="password" id="api-key-input"
+          style="width:100%;background:var(--ink);border:0.5px solid var(--border);color:var(--gold);padding:11px 12px;border-radius:8px;font-size:14px;font-family:'Cormorant Garamond',serif;margin-bottom:6px;-webkit-appearance:none;"
+          placeholder="${t.apiPlaceholder}"
+          value="${apiKey}">
+        <div style="font-size:11px;color:var(--muted);font-style:italic;margin-bottom:10px;line-height:1.5">${t.apiHint}</div>
+        <button onclick="saveApiKey()" style="width:100%;background:var(--gold);color:var(--ink);border:none;padding:11px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Cormorant Garamond',serif">${t.saveBtn}</button>
+        <div id="api-saved-msg" style="text-align:center;font-size:12px;color:#55efc4;margin-top:8px;display:none">${t.apiSaved}</div>
+      </div>
+      <div class="settings-section">
+        <div class="stitle">${t.langLabel}</div>
+        <div class="lang-row">
+          <button class="lang-opt ${lang==='fr'?'active':''}" onclick="setLang('fr')">🇫🇷</button>
+          <button class="lang-opt ${lang==='en'?'active':''}" onclick="setLang('en')">🇬🇧</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="stitle">${t.appsTitle}</div>
+        <div class="apps-grid" id="apps-grid"></div>
+        <a href="https://apps.apple.com/developer/id368771203" onclick="openExt(this.href);return false;">
+          <img class="badge-store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/fr-fr" alt="App Store">
+        </a>
+      </div>
+    </div>`;
+  renderAppsGrid();
+}
+
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  apiKey = val;
+  localStorage.setItem('sz_apikey', val);
+  Object.keys(horoCache).forEach(k => delete horoCache[k]);
+  const msg = document.getElementById('api-saved-msg');
+  if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 2000); }
+}
+
+const APPS = [
+  {id:'6770566450',name:'Amerique Nord GQ'},{id:'6770458593',name:'Europe GQ'},{id:'6770453028',name:'France GQ'},
+  {id:'6770848617',name:'Moyen Orient GQ'},{id:'6770302783',name:'Architectes'},{id:'6770857576',name:'Asie GQ'},
+  {id:'6770826067',name:'Europe HUE GQ'},{id:'6770836826',name:'Afrique GQ'},{id:'6770580053',name:'Amerique Sud GQ'},
+  {id:'6764087562',name:'Aéroports'},{id:'6763857843',name:'Gratte-Ciels'},{id:'6763569148',name:'Nobels'},
+  {id:'6767273597',name:'Machines Lég.'},{id:'6768320574',name:'Légion Honneur'},{id:'6769310796',name:'App Solitaire'},
+  {id:'6768068634',name:'Peintres'},{id:'6767810270',name:'Îles du Monde'},{id:'6768003416',name:'Explorateurs'},
+  {id:'6767492967',name:'Institutions'},{id:'6767135193',name:'Auteurs BD'},{id:'6766261703',name:'Micro-Info'},
+  {id:'6766260978',name:'Histoire Info'},{id:'6761993002',name:'Comédie Fr.'},{id:'6761769529',name:'Institut Fr.'},
+  {id:'6761335268',name:'Panthéon'},{id:'6761374601',name:'Maréchaux Nap.'},{id:'6761361079',name:'Assemblée Paris'},
+  {id:'6761363063',name:'Sénat Paris'},{id:'6761324444',name:'Présidents Fr.'},{id:'6761322546',name:'Rois de France'},
+  {id:'6761334922',name:'Académie Fr.'},{id:'6761709149',name:'Basilique St-Denis'},{id:'6761685637',name:'Arbres France'},
+  {id:'6761656628',name:'Compositeurs'},{id:'6760929391',name:'Théâtres Paris'},{id:'6761293938',name:'Scènes Paris'},
+  {id:'6760890465',name:'Musées Paris'},{id:'6760751055',name:'Cimetières Paris'},{id:'6761421276',name:'Capitales Europe'},
+  {id:'6762098486',name:'Familles Royales'},{id:'6762263227',name:'Leaders Euro.'},{id:'6762346365',name:'Pays UE'},
+  {id:'6762256169',name:'Présidents US'},{id:'6762370541',name:'États-Unis'},{id:'6762208827',name:'Dynasties Royales'},
+  {id:'6762522136',name:'Dynasties Chin.'},{id:'6762452564',name:'Dynasties Russes'},{id:'6762542395',name:'Conquêtes Soc.'},
+  {id:'6762091681',name:'Bataille Navale'},{id:'6762076518',name:'Dames Checkers'},{id:'6762558969',name:'ColorCodeMind'},
+  {id:'6762552826',name:'Lexigo'},{id:'6768574161',name:'Tuiles Numériques'},{id:'6769653710',name:'Légendes Pop'},
+  {id:'6763507194',name:'Hôtels RoofTop'},{id:'6762618424',name:'Ponts du Monde'},{id:'6763076110',name:'Paquebots'},
+  {id:'6763069304',name:'Avions Légende'},{id:'6763071567',name:'Voitures Lég.'},{id:'6762077646',name:'Flip Board'},
+  {id:'6762632868',name:'Trains Mythiques'},{id:'6762823383',name:'Châteaux Loire'},{id:'6762598304',name:'Mers & Océans'},
+  {id:'6762594201',name:'Détroits'},{id:'6762006105',name:'Iconic Covers'},{id:'6759219383',name:'FreshFood'},
+  {id:'6760617965',name:'MesRestaurants'},{id:'6760126279',name:'Cave Manager'},{id:'6761271324',name:'MediSafe'},
+  {id:'1483084001',name:'Belote Calc'},{id:'1481989301',name:'Tarots Calc'},{id:'1475884625',name:'Toi ou Moi'}
+];
+
+function renderAppsGrid() {
+  const grid = document.getElementById('apps-grid');
+  if (!grid || grid.childElementCount > 0) return;
+  APPS.forEach(app => {
+    const item = document.createElement('div');
+    item.className = 'app-icon-item';
+    item.onclick = () => openExt('https://apps.apple.com/app/id' + app.id);
+    const img = document.createElement('img');
+    img.className = 'app-icon-img';
+    img.alt = app.name;
+    const cbName = 'itcb' + app.id;
+    window[cbName] = function(d) { if (d.results && d.results[0]) img.src = d.results[0].artworkUrl60; };
+    const s = document.createElement('script');
+    s.src = 'https://itunes.apple.com/lookup?id=' + app.id + '&callback=' + cbName;
+    document.body.appendChild(s);
+    const name = document.createElement('div');
+    name.className = 'app-icon-name';
+    name.textContent = app.name;
+    item.appendChild(img);
+    item.appendChild(name);
+    grid.appendChild(item);
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('sz_lang', lang);
+  Object.keys(horoCache).forEach(k => delete horoCache[k]);
+  updateLangUI();
+  document.querySelectorAll('.lang-opt').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function openExt(url) {
+  if (CapacitorGlobal) window.open(url, '_system');
+  else window.open(url, '_blank');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
